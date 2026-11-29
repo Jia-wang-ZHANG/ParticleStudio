@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Particle Studio · 二维贴体粒子工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandmark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="m7 27 13-19 13 19H7Zm13-19v22M7 27l13-7 13 7" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><circle cx="7" cy="27" r="3"/><circle cx="20" cy="8" r="3"/><circle cx="33" cy="27" r="3"/><circle cx="20" cy="20" r="2.7"/></g></svg></div>
+      <div><strong>Particle Studio</strong><small>二维贴体粒子工作台</small></div>
+    </div>
+    <nav class="menus">
+      <div class="menu-anchor"><button data-menu="file-menu">文件 <i data-icon="chevron"></i></button>
+        <div class="menu" id="file-menu" hidden>
+          <button data-action="new"><i data-icon="file"></i>新建模型<span>Ctrl N</span></button>
+          <button data-action="open"><i data-icon="open"></i>打开 .geom<span>Ctrl O</span></button>
+          <button data-action="save"><i data-icon="save"></i>保存 .geom<span>Ctrl S</span></button>
+        </div>
+      </div>
+      <div class="menu-anchor"><button data-menu="sample-menu">算例 <i data-icon="chevron"></i></button><div id="sample-menu" class="menu" hidden></div></div>
+    </nav>
+    <div class="file-indicator" title="当前几何文件"><i data-icon="file"></i><span id="filename">模型</span><span id="unsaved" hidden>●</span></div>
+    <div class="header-actions">
+      <button class="primary" id="generate"><i data-icon="play"></i><span>生成粒子</span></button>
+      <button id="download" class="outline" disabled><i data-icon="download"></i><span>导出 VTK</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="browser-pane panel">
+      <header class="panel-head"><i data-icon="tree"></i><h2>模型树</h2><button class="icon-btn push" data-action="add-loop" title="添加轮廓" aria-label="添加轮廓"><i data-icon="plus"></i></button></header>
+      <div class="tree-scroll"><div class="tree-model"><i data-icon="model"></i><strong id="model-name">模型</strong></div><div id="tree"></div>
+        <div class="tree-commands"><button class="quiet" data-action="add-loop"><i data-icon="plus"></i>添加轮廓</button></div>
+      </div>
+      <section class="display-section">
+        <h3>显示图层</h3>
+        <label><span class="swatch geom"></span>几何边界<input type="checkbox" id="show-geometry" checked></label>
+        <label><span class="swatch fluid"></span>内部粒子<input type="checkbox" id="show-interior" checked></label>
+        <label><span class="swatch ghost"></span>虚拟粒子<input type="checkbox" id="show-ghosts" checked></label>
+      </section>
+    </aside>
+    <section class="stage">
+      <header class="stage-head"><i data-icon="viewport"></i><h2>二维视图</h2><span class="plane">XY</span>
+        <div class="stage-top-actions"><button id="undo" class="icon-btn" aria-label="撤销" title="撤销 (Ctrl Z)"><i data-icon="undo"></i></button><button id="redo" class="icon-btn" aria-label="重做" title="重做 (Ctrl Shift Z)"><i data-icon="redo"></i></button><span class="separator"></span><button class="icon-btn" id="grid" title="切换网格" aria-label="切换网格" aria-pressed="true"><i data-icon="grid"></i></button></div>
+      </header>
+      <div class="drawing">
+        <canvas id="viewport" tabindex="0" aria-label="二维几何与粒子视图"></canvas>
+        <div class="draw-tools" aria-label="绘图工具">
+          <button class="tool selected" data-tool="select" title="选择边界 (V)" aria-label="选择边界"><i data-icon="pointer"></i></button>
+          <button class="tool" data-tool="pan" title="平移视图 (H)" aria-label="平移视图"><i data-icon="hand"></i></button>
+          <span class="separator"></span>
+          <button class="tool" data-tool="line" title="绘制直线 (L)" aria-label="绘制直线"><i data-icon="line"></i></button>
+          <button class="tool" data-tool="arc" title="绘制圆弧 (A)" aria-label="绘制圆弧"><i data-icon="arc"></i></button>
+          <button class="tool" data-tool="circle" title="绘制整圆 (C)" aria-label="绘制整圆"><i data-icon="circle"></i></button>
+        </div>
+        <div class="zoom-tools"><button class="tool" id="zoom-out" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button><span id="zoom-value">100%</span><button class="tool" id="zoom-in" aria-label="放大" title="放大"><i data-icon="plus"></i></button><span class="separator"></span><button class="tool" id="fit" aria-label="适应视图" title="适应视图 (F)"><i data-icon="fit"></i></button></div>
+      </div>
+      <section class="results">
+        <div class="result-title"><i data-icon="particles"></i><h2>生成结果</h2><button class="quiet push" id="log-btn">运行日志<i data-icon="terminal"></i></button></div>
+        <div id="result-cells" class="result-cells">
+          <div><span>粒子总数</span><strong id="total-count">—</strong></div><div><span>内部粒子</span><strong id="fluid-count">—</strong></div><div><span>边界粒子</span><strong id="boundary-count">—</strong></div><div><span>虚拟粒子</span><strong id="ghost-count">—</strong></div>
+        </div>
+      </section>
+    </section>
+    <aside class="inspector panel">
+      <div class="tabs" role="tablist"><button id="prop-tab" role="tab" aria-selected="true"><i data-icon="sliders"></i>实体属性</button><button id="gen-tab" role="tab" aria-selected="false"><i data-icon="settings"></i>生成设置</button></div>
+      <div id="inspector" class="inspector-scroll"></div>
+    </aside>
+  </main>
+  <footer class="statusbar"><div class="status-main"><span class="lamp" id="lamp"></span><strong id="status">正在载入</strong></div><span class="status-hint" id="hint"></span><span id="coords">X —　Y —</span></footer>
+  <input type="file" id="geom-file" accept=".geom,text/plain" hidden>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <div id="notice" role="status" hidden></div>
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

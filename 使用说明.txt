@@ -1,0 +1,6 @@
+﻿Particle Studio · 二维贴体粒子工作台
+
+将整个压缩包解压到同一目录，双击 ParticleStudio.exe。
+适用系统为 Windows 10 / 11 x64，界面使用本机 Microsoft Edge 或 Google Chrome。
+Python 解释器及运行库位于 runtime，无需另行安装 Python。许可见 runtime/LICENSE.txt。
+详细操作和输入格式见 README.md。examples 目录中有可载入的几何示例。
